@@ -6,21 +6,25 @@ from datetime import date
 from flask import Flask
 from threading import Thread
 
-# Load Discord token from .env
+# Load token
 load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 
-# Set the Ramadan date
-RAMADAN_DATE = date(2026, 2, 18)  # Change if needed
+# Ramadan date
+RAMADAN_DATE = date(2026, 2, 18)
 
-# Discord bot setup
+# Intents (CRITICAL)
 intents = discord.Intents.default()
-intents.messages = True
+intents.message_content = True
 client = commands.Bot(command_prefix="!", intents=intents)
 
 @client.event
 async def on_ready():
-    print(f'Logged in as {client.user}')
+    print(f"Logged in as {client.user}")
+
+@client.command()
+async def ping(ctx):
+    await ctx.send("🏓 Pong!")
 
 @client.event
 async def on_message(message):
@@ -42,21 +46,16 @@ async def on_message(message):
 
     await client.process_commands(message)
 
-# ----------------------------
-# Keep-alive server for Railway
-# ----------------------------
+# Keep-alive for Railway
 app = Flask("")
 
 @app.route("/")
 def home():
-    return "Bot is alive 24/7!"
+    return "Bot is alive"
 
 def run():
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
 
-# Start Flask server in a new thread
-t = Thread(target=run)
-t.start()
+Thread(target=run).start()
 
-# Run the Discord bot
 client.run(TOKEN)
